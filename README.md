@@ -106,15 +106,15 @@ cargo test
 
 ## Performance
 
-Typical `apply()` latency on live Binance streams (full steroid release build, batched timing log):
+Typical `apply()` latency observed on live Binance streams (fully optimized release build with fat LTO):
 
-| Source | Levels | Tick to Trade Latency |
+| Source | Levels | `apply()` Latency |
 |--------|--------|---------|
 | `bookTicker` | 1 bid + 1 ask | ~30-100 ns |
 | `partialBookDepth` (5-20 levels) | 5 - 20 | ~2000-10000 ns |
 | `diffBookDepth` | 10–100+ levels | ~30000 ns for a large update (100 bid 100 ask)|
 
-The batched timing log avoids `eprintln!` on the hot path — records are pushed to a `Vec<TimingRecord>` in ~ns and flushed every 10s.
+This is the time spent inside one `LocalOrderBook::apply()` call: from entry until the local book has processed that update. It includes the in-memory BBO and depth-book updates, but not WebSocket/network delay, message decoding, strategy decisions, or submitting/executing an order. It is therefore **book-update latency**, not end-to-end or tick-to-trade latency. The timing hooks are currently commented out, so these figures are reference measurements and are not emitted as live timings by default.
 
 ---
 
