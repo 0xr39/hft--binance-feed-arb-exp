@@ -3,7 +3,7 @@ name = "hft--binance-feed-arb-exp"
 version = "0.1.0"
 edition = "2021"
 
-# steroids, longer compile
+# Maximum optimization (fat LTO, single codegen unit); slower compile
 [profile.release]
 opt-level = 3
 lto = "fat"
